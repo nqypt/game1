@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ガチャゲーム</title>
+<style>
+    body {
+        font-family: sans-serif;
+        text-align: center;
+        background: linear-gradient(180deg, #1e1e2f, #3a3a6a);
+        color: white;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    .gacha-box {
+        background: rgba(255,255,255,0.1);
+        border-radius: 15px;
+        padding: 20px;
+        display: inline-block;
+        width: 300px;
+    }
+
+    button {
+        background: gold;
+        border: none;
+        padding: 10px 20px;
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: transform 0.1s;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 22px;
+        min-height: 40px;
+    }
+
+    .rare3 { color: #aaa; }
+    .rare4 { color: #4fc3f7; }
+    .rare5 { color: gold; font-weight: bold; }
+
+    .history {
+        margin-top: 20px;
+        text-align: left;
+        max-height: 200px;
+        overflow-y: auto;
+        font-size: 14px;
+    }
+
+    .flash {
+        animation: flash 0.5s 3;
+    }
+
+    @keyframes flash {
+        0% { background-color: white; }
+        50% { background-color: transparent; }
+        100% { background-color: white; }
+    }
+</style>
+</head>
+<body>
+
+<h1>🎲 ガチャゲーム</h1>
+
+<div class="gacha-box">
+    <div id="result" class="result">ボタンを押してガチャ！</div>
+    <button onclick="drawGacha()">ガチャを引く</button>
+
+    <div class="history" id="history"></div>
+</div>
+
+<script>
+const characters = [
+    { name: "スライム", rarity: 3 },
+    { name: "ゴブリン", rarity: 3 },
+    { name: "ナイト", rarity: 4 },
+    { name: "魔法使い", rarity: 4 },
+    { name: "ドラゴン", rarity: 5 },
+    { name: "天使", rarity: 5 }
+];
+
+// 確率設定
+function getRandomCharacter() {
+    const rand = Math.random();
+
+    if (rand < 0.7) {
+        return characters.filter(c => c.rarity === 3)[Math.floor(Math.random()*2)];
+    } else if (rand < 0.95) {
+        return characters.filter(c => c.rarity === 4)[Math.floor(Math.random()*2)];
+    } else {
+        return characters.filter(c => c.rarity === 5)[Math.floor(Math.random()*2)];
+    }
+}
+
+function drawGacha() {
+    const resultDiv = document.getElementById("result");
+    resultDiv.textContent = "ガチャ中...";
+    resultDiv.className = "result";
+
+    setTimeout(() => {
+        const chara = getRandomCharacter();
+
+        let rarityClass = "";
+        let stars = "";
+
+        if (chara.rarity === 3) {
+            rarityClass = "rare3";
+            stars = "★★★";
+        } else if (chara.rarity === 4) {
+            rarityClass = "rare4";
+            stars = "★★★★";
+        } else {
+            rarityClass = "rare5";
+            stars = "★★★★★";
+            document.body.classList.add("flash");
+            setTimeout(()=>document.body.classList.remove("flash"),500);
+        }
+
+        resultDiv.innerHTML = `${stars} ${chara.name}`;
+        resultDiv.className = "result " + rarityClass;
+
+        addHistory(`${stars} ${chara.name}`);
+    }, 800);
+}
+
+function addHistory(text) {
+    const history = document.getElementById("history");
+    const div = document.createElement("div");
+    div.textContent = text;
+    history.prepend(div);
+}
+</script>
+
+</body>
+</html>
